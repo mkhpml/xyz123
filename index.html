@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PIER — GitHub Pages Test</title>
+  <meta name="description" content="Test page for PIER GitHub Pages deployment." />
+  <style>
+    :root { color-scheme: light dark; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+    }
+    header, main, footer {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    header {
+      border-bottom: 1px solid rgba(127,127,127,0.35);
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      border: 1px solid rgba(127,127,127,0.45);
+      margin-left: 10px;
+    }
+    .card {
+      border: 1px solid rgba(127,127,127,0.35);
+      border-radius: 14px;
+      padding: 16px;
+      margin: 14px 0;
+    }
+    code, pre {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 13px;
+    }
+    pre {
+      overflow: auto;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(127,127,127,0.35);
+      background: rgba(127,127,127,0.08);
+    }
+    a { text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    @media (min-width: 800px) {
+      .grid { grid-template-columns: 1fr 1fr; }
+    }
+    .ok { font-weight: 600; }
+    .warn { font-weight: 600; }
+    footer {
+      border-top: 1px solid rgba(127,127,127,0.35);
+      opacity: 0.9;
+      font-size: 14px;
+    }
+    .btn {
+      display: inline-block;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(127,127,127,0.45);
+      margin-right: 8px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1 style="margin:0;">
+      PIER
+      <span class="badge" id="buildBadge">GitHub Pages test</span>
+    </h1>
+    <p style="margin:8px 0 0;">
+      This is a minimal test page to confirm <code>https://pmlrsg.github.io/PIER/</code> is deploying correctly.
+    </p>
+  </header>
+
+  <main>
+    <div class="grid">
+      <section class="card">
+        <h2 style="margin-top:0;">Quick checks</h2>
+        <ul style="margin:0; padding-left:18px;">
+          <li>Current URL: <code id="currentUrl">—</code></li>
+          <li>Expected base path: <code>/PIER/</code></li>
+          <li>Path check: <span id="pathCheck">—</span></li>
+          <li>HTTPS check: <span id="httpsCheck">—</span></li>
+          <li>Fetch check (README): <span id="fetchCheck">—</span></li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2 style="margin-top:0;">Useful links</h2>
+        <p style="margin:0 0 12px;">
+          Replace the GitHub repo link below if your org/repo differs.
+        </p>
+        <a class="btn" href="https://github.com/pmlrsg/PIER" target="_blank" rel="noopener">GitHub repo</a>
+        <a class="btn" href="https://pmlrsg.github.io/PIER/" target="_blank" rel="noopener">Pages root</a>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2 style="margin-top:0;">Deployment notes</h2>
+      <pre id="notes">If you can see this page at /PIER/, GitHub Pages is serving your branch/folder correctly.
+
+Next step:
+- Replace this file with your real site, or add docs, assets, etc.</pre>
+    </section>
+  </main>
+
+  <footer>
+    <p style="margin:0;">
+      Built: <span id="buildTime">—</span> • User agent: <span id="ua">—</span>
+    </p>
+  </footer>
+
+  <script>
+    (function () {
+      const now = new Date();
+      document.getElementById("buildTime").textContent = now.toISOString();
+      document.getElementById("ua").textContent = navigator.userAgent;
+      document.getElementById("currentUrl").textContent = window.location.href;
+
+      // Path check
+      const okPath = window.location.pathname.startsWith("/PIER/");
+      document.getElementById("pathCheck").textContent = okPath ? "OK" : "NOT /PIER/";
+      document.getElementById("pathCheck").className = okPath ? "ok" : "warn";
+
+      // HTTPS check
+      const https = window.location.protocol === "https:";
+      document.getElementById("httpsCheck").textContent = https ? "OK" : "NOT HTTPS";
+      document.getElementById("httpsCheck").className = https ? "ok" : "warn";
+
+      // Fetch check (tries to load README.md from the same Pages site)
+      // This will succeed if README.md exists in the published Pages folder.
+      fetch("./README.md", { cache: "no-store" })
+        .then(r => {
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          return r.text();
+        })
+        .then(txt => {
+          document.getElementById("fetchCheck").textContent = "OK (README.md found)";
+          document.getElementById("fetchCheck").className = "ok";
+          // Show first line as a tiny sanity check (no need for full README)
+          const firstLine = (txt.split(/\r?\n/)[0] || "").slice(0, 120);
+          if (firstLine) {
+            document.getElementById("notes").textContent += "\n\nREADME first line:\n" + firstLine;
+          }
+        })
+        .catch(() => {
+          document.getElementById("fetchCheck").textContent = "Skipped (no README.md in Pages output)";
+          document.getElementById("fetchCheck").className = "warn";
+        });
+    })();
+  </script>
+</body>
+</html>
